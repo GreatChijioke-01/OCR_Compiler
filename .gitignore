@@ -12,3 +12,6 @@ dist/
 build/
 *.egg-info/
 tests/fixtures/*.py
+
+# IDE settings
+.vscode/
