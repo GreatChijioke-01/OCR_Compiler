@@ -39,6 +39,10 @@ KEYWORDS = {
     "NOT",
     "DIV",
     "MOD",
+    "class",
+    "endclass",
+    "private",
+    "public",
 }
 
 UPPER_KEYWORDS = {"AND", "OR", "XOR", "NOT", "DIV", "MOD"}
