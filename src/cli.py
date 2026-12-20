@@ -4,8 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-import src.file_manager as file_manager
-
+from src import file_manager, lexer
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser for the OCR compiler CLI."""
@@ -50,7 +49,13 @@ def main(argv: list[str] | None = None) -> int:
         output_path = file_manager.resolve_output_path(source_path, args.output_file)
         source_code = file_manager.read_source_file(source_path)
 
-        # Sprint 1 placeholder: actual lexing/parsing/codegen will plug in here
+        # Lexer
+        tokens, error = lexer.Lexer(str(source_path), source_code).make_tokens()
+        if error is not None:
+            print(error.as_string(), file=sys.stderr)
+            return 1
+
+        # Sprint 2 Placeholder for parser/codegen.....
         print(f"Validated {source_path} ({len(source_code)} chars) -> {output_path}")
         return 0
 
