@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         source_code = file_manager.read_source_file(source_path)
 
         # Lexer
-        tokens, error = lexer.Lexer(str(source_path), source_code).make_tokens()
+        tokens, error = lexer.run(str(source_path), source_code)
         if error is not None:
             print(error.as_string(), file=sys.stderr)
             return 1

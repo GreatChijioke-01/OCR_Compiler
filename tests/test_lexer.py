@@ -10,18 +10,18 @@ import sys
 from pathlib import Path
 
 
-def _token_pairs(text: str) -> list[tuple[str, object]]:
+def _token_pairs(text: str) -> list[tuple[str, object]]: # main function that tokenises the input code.
     """Run the lexer and return (type, value) pairs, failing fast on lexer errors."""
     tokens, error = lexer.run("test.ocr", text)
     assert error is None, f"Unexpected lexer error: {error.as_string()}"
     return[(t.type, t.value) for t in tokens]
 
 
-def test_empty_input_emits_eof() -> None:
+def test_empty_input_emits_eof() -> None: #test running an empty file
     assert _token_pairs("") == [(lexer.TT_EOF, None)]
 
 
-def test_numbers_and_member_access_dot() -> None:
+def test_numbers_and_member_access_dot() -> None: # test running numbers like int and float and other token types.
     assert _token_pairs("42 3.14 vowels.length") == [
         (lexer.TT_INT, 42),
         (lexer.TT_FLOAT, 3.14),
@@ -31,7 +31,7 @@ def test_numbers_and_member_access_dot() -> None:
         (lexer.TT_EOF, None),
     ]
 
-def test_strings_escapes_and_booleans() -> None:
+def test_strings_escapes_and_booleans() -> None: # testing string escapes and assign token.
     assert _token_pairs('a = "hi\\nthere" b = \'ok\' flag = true') == [
         (lexer.TT_IDENT, "a"),
         (lexer.TT_ASSIGN, "="),
@@ -46,7 +46,7 @@ def test_strings_escapes_and_booleans() -> None:
     ]
 
 
-def test_keywords_and_case_normalised_operators() -> None:
+def test_keywords_and_case_normalised_operators() -> None: # testing keywords.
     code = "if x AND NOT y DIV 2 MOD 3 then\nendif"
     pairs = _token_pairs(code)
     assert (lexer.TT_KEYWORD, "if") in pairs
@@ -111,7 +111,7 @@ def test_line_and_column_tracking() -> None:
         ('"bad escape\\', lexer.UnterminatedStringError),
     ],
 )
-def test_lexer_errors(source: str, expected_type: type[lexer.Error]) -> None:
+def test_lexer_errors(source: str, expected_type: type[lexer.Error]) -> None: # testing the errors and corresponding error type
     tokens, error = lexer.run("bad.ocr", source)
     assert tokens == []
     assert isinstance(error, expected_type)
