@@ -132,22 +132,35 @@ def _run_cli(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_cli_lexes_oop_keywords(tmp_path: Path) -> None:
-    """Ensure CLI accepts OCR class/visibility keywords and exits 0."""
-    repo_root = Path(__file__).resolve().parent.parent
-    sample = tmp_path / "oop.ocr"
-    sample.write_text(
+def test_lexer_recognizes_oop_keywords() -> None:
+    """Ensure class and visibility syntax is tokenized as OCR keywords."""
+    tokens, error = lexer.run(
+        "oop.ocr",
         "class Counter\n"
         "    private value = 0\n"
         "    public function getValue()\n"
         "        return value\n"
         "    endfunction\n"
         "endclass\n",
-        encoding="utf-8",
     )
 
-    result = _run_cli([str(sample)], repo_root)
-    assert result.returncode == 0, result.stderr
+    assert error is None
+    keyword_values = [token.value for token in tokens if token.type == lexer.TT_KEYWORD]
+    assert {"class", "private", "public", "function", "return", "endclass"} <= set(
+        keyword_values
+    )
+
+
+def test_cli_reports_parse_error_to_stderr(tmp_path: Path) -> None:
+    """Ensure syntax errors are reported cleanly instead of raising a traceback."""
+    repo_root = Path(__file__).resolve().parent.parent
+    invalid = tmp_path / "invalid.ocr"
+    invalid.write_text("value =\n", encoding="utf-8")
+
+    result = _run_cli([str(invalid)], repo_root)
+    assert result.returncode == 1
+    assert "Syntax Error:" in result.stderr
+    assert "Traceback" not in result.stderr
 
 
 def test_cli_reports_lexer_error_to_stderr(tmp_path: Path) -> None:

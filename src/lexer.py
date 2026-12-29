@@ -139,7 +139,7 @@ class Token:
         return self.type
 
 # Error
-class Error:
+class Error(Exception):
     def __init__(
         self,
         pos_start: Position,
@@ -147,15 +147,16 @@ class Error:
         error_name: str,
         details: str,
     ) -> None:
+        super().__init__(details)
         self.pos_start = pos_start
         self.pos_end = pos_end
         self.error_name = error_name
         self.details = details
 
     def as_string(self) -> str:
-        return(
+        return (
             f"{self.error_name}: {self.details}"
-            f"in {self.pos_start.fn}, line {self.pos_start.ln}, col {self.pos_start.col}"
+            f" in {self.pos_start.fn}, line {self.pos_start.ln}, col {self.pos_start.col}"
         )
 
 class IllegalCharError(Error):
@@ -327,12 +328,12 @@ class Lexer:
                     if lowered in ("true", "false"):
                         return Token(TT_BOOL, lowered == "true", pos_start, self.pos)
 
-                    if id_str in KEYWORDS:
-                        return Token(TT_KEYWORD, id_str, pos_start, self.pos)
-
                     upper = id_str.upper()
                     if upper in UPPER_KEYWORDS:
                         return Token(TT_KEYWORD, upper, pos_start, self.pos)
+
+                    if lowered in KEYWORDS:
+                        return Token(TT_KEYWORD, lowered, pos_start, self.pos)
 
                     return Token(TT_IDENT, id_str, pos_start, self.pos)
 
